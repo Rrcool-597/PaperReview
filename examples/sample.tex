@@ -1,0 +1,122 @@
+% All names, data, and results in this document are fictional.
+% Compile twice with pdfLaTeX. The figure is drawn directly in TeX.
+\pdfinfoomitdate=1
+\pdftrailerid{}
+\pdfsuppressptexinfo=15
+\documentclass[11pt]{article}
+\usepackage[paperwidth=170mm,paperheight=226mm,margin=19mm,top=16mm,bottom=19mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,tikz,multicol,booktabs}
+\usepackage[bookmarksopen,bookmarksnumbered,hidelinks,pdfauthor={},pdftitle={Daylight at the reading desk}]{hyperref}
+\definecolor{ink}{HTML}{1F2B4D}
+\definecolor{blue}{HTML}{455AC9}
+\definecolor{sea}{HTML}{149988}
+\definecolor{mist}{HTML}{F3F5FC}
+\parindent=0pt
+\setlength{\parskip}{5pt}
+\setlength{\columnsep}{18pt}
+\newcommand{\running}[1]{%
+{\color{blue}\sffamily\footnotesize\bfseries FIELD NOTES \hfill #1 \enskip / \enskip 02}\par
+\vspace{-8pt}{\color{blue}\rule{\linewidth}{0.6pt}}\par\vspace{4pt}}
+\newcommand{\headline}[1]{{\color{ink}\sffamily\bfseries\large #1\par}}
+\pagestyle{empty}
+\begin{document}
+\color{ink}
+\running{01}
+\pdfbookmark[0]{Daylight at the reading desk}{intro}
+{\bfseries\fontsize{24}{28}\selectfont Daylight at the reading desk\par}
+{\color{blue}\sffamily A small study of three window positions\par}
+\vspace{5pt}
+\textbf{Abstract.} We compare three reading desks near a window.
+The middle desk receives the most consistent light. A desk beside the
+window is brighter at noon but changes more over the day.
+
+\headline{1\quad Light across the room}
+We place one sensor on each desk at the same height and record
+illuminance every two hours. Figure~\ref{fig:day} shows one illustrative
+day. The curves describe the example data only.
+\begin{center}
+\begin{minipage}{\linewidth}
+\centering
+\begin{tikzpicture}[x=1.23cm,y=0.0062cm,font=\sffamily\footnotesize]
+  \fill[mist,rounded corners=4pt] (-1.25,-132) rectangle (9.24,665);
+  \foreach \y in {0,200,400,600}{
+    \draw[white,line width=1pt] (0,\y)--(8.6,\y);
+    \node[left,color=ink!80] at (-.04,\y){\y};
+  }
+  \foreach \x in {0,2,4,6,8}{
+    \pgfmathtruncatemacro{\hour}{8+\x}
+    \node[below] at (\x,-16){\hour:00};
+  }
+  \foreach \colour/\coords in {blue/{(0,160)(2,390)(4,580)(6,480)(8,220)},
+      sea/{(0,225)(2,305)(4,345)(6,311)(8,210)},
+      orange/{(0,80)(2,135)(4,190)(6,164)(8,98)}}{
+    \draw[color=\colour,line width=1.25pt] plot[mark=*,mark size=1.6pt] coordinates {\coords};
+  }
+\end{tikzpicture}
+\par{\sffamily\small\textcolor{blue}{\textbullet\ Near window}\hspace{12pt}
+\textcolor{sea}{\textbullet\ Middle}\hspace{12pt}
+\textcolor{orange!85!black}{\textbullet\ Far wall}}
+\refstepcounter{figure}\label{fig:day}
+\par\small \textbf{Figure 1.} Desk illuminance in lux by time of day.
+\end{minipage}
+\end{center}
+\headline{2\quad Measuring variation}
+For each desk we define the daily range as the difference between the
+highest and lowest observed values,
+\begin{equation}
+  R=\max_{1\leq i\leq 5}E_i-\min_{1\leq i\leq 5}E_i .
+  \label{eq:range}
+\end{equation}
+\vfill
+{\sffamily\footnotesize\color{blue}PaperReview\enskip / \enskip Fictional example for offline review}
+\newpage
+\running{02}
+\pdfbookmark[0]{Results and limitations}{results}
+{\bfseries\fontsize{22}{26}\selectfont What changes through the day?\par}
+\begin{multicols}{2}
+\raggedcolumns
+\headline{3\quad Observations}
+The window desk reaches its peak at noon. Its range is more than three times
+that of either of the other desks. By late afternoon its reading is close
+to the value at the middle desk.
+
+We recorded five readings at each location. The small sample limits what we can
+infer about the room in other seasons. Reflections from the floor may also
+affect the readings.
+\par\columnbreak
+\headline{4\quad Interpretation}
+The far desk has the smallest daily range. It also receives the least light.
+A range alone cannot tell us whether a particular spot is suitable for reading.
+
+The two brighter desks are useful for comparing light levels. To look at the
+effect of window position we would need to repeat the measurements under
+several sky conditions.
+\end{multicols}
+\vspace{4pt}
+\pdfbookmark[1]{Summary table}{table}
+\begin{center}
+\begin{minipage}{.94\textwidth}
+\refstepcounter{table}\label{tab:range}
+\textbf{Table 1.} Summary of the five observations at each desk, in lux.
+\par\medskip
+\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrr@{}}
+\toprule
+Position & Minimum & Maximum & Range \\
+\midrule
+Near window & 160 & 580 & 420 \\
+Middle & 210 & 345 & 135 \\
+Far wall & 80 & 190 & 110 \\
+\bottomrule
+\end{tabular*}
+\end{minipage}
+\end{center}
+\headline{5\quad A note for reviewers}
+The abstract contains a statement that conflicts with Table~\ref{tab:range}.
+Try suggesting a replacement for that sentence on the first page, then mark
+the corresponding row in the table. Export the review and open the file again
+to check both annotations.
+\vfill
+{\sffamily\footnotesize\color{blue}PaperReview\enskip / \enskip All figures and observations are invented.}
+\end{document}
