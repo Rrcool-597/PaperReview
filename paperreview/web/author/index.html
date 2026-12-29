@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src blob: data:; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>PaperReview · 离线论文审阅</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%234355d4'/%3E%3Cpath d='M11 8h16v23H11z' fill='white'/%3E%3C/svg%3E">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="head">
+    <div class="brand">
+      <svg width="35" height="35" viewBox="0 0 36 36" aria-hidden="true">
+        <rect width="36" height="36" rx="9" fill="#4254CF"/>
+        <path d="M8 8a2 2 0 0 1 2-2h11.5l6 6v11.5l-5.8 5.9H10a2 2 0 0 1-2-2Z" fill="#fff"/>
+        <path d="M21 6v4.7a2 2 0 0 0 2 2h4.5Z" fill="#b5beff"/>
+        <path d="M12 13h5M12 17.2h10M12 21.4h6" stroke="#4357ce" stroke-width="1.8" stroke-linecap="round"/>
+        <path d="m31 17-3-2.8L17 25l-1 4.2 4.1-1Z" stroke="#4254cf" stroke-width="2" fill="#4254cf"/>
+        <path d="m29 18-9.4 9.3-.6 2.5 2.6-.6 9.3-9.4Z" fill="white"/>
+      </svg>
+      PaperReview
+    </div>
+    <nav aria-label="工作模式">
+      <button id="makeTab" aria-pressed="true" data-icon="FilePenLine">制作审阅页</button>
+      <button id="collectTab" aria-pressed="false" data-icon="ListChecks">整理批注</button>
+    </nav>
+    <div class="meta"><span class="offline"><i></i>本地离线</span><button id="help" data-icon="CircleHelp">使用指南</button></div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div><h1 id="title">制作审阅页</h1>
+      <p id="subtitle">把 PDF 做成一个独立网页，审阅人用浏览器打开就能修订和批注。</p>
+    </div>
+    <button class="secondary" id="example" data-icon="BookOpen">试用示例</button>
+  </div>
+  <div class="desk">
+    <section class="form" aria-label="本地文件">
+      <div id="make">
+        <h2>论文 PDF</h2>
+        <input id="pdfFile" type="file" accept=".pdf,application/pdf" hidden>
+        <button id="drop" class="drop" data-drop="pdfFile">
+          <span class="uploadIcon" data-icon="FileUp"></span>
+          <strong>拖入 PDF 或<span>选择文件</span></strong>
+          <small>支持单个未加密的 PDF 文件</small>
+        </button>
+        <div class="picked" id="pdfPicked" hidden>
+          <button class="fileButton" data-select="pdfFile" data-drop="pdfFile">
+            <span class="tile pdf" data-icon="FileText"></span>
+            <span class="fileLabel"><b id="pdfName"></b><small id="pdfInfo"></small></span>
+          </button>
+          <button class="icon" id="removePdf" aria-label="移除 PDF" data-icon="X"></button>
+        </div>
+      </div>
+      <div id="receive" hidden>
+        <h2>送审时的网页</h2>
+        <input id="originalFile" type="file" accept=".html,.htm" hidden>
+        <button class="fileButton field" data-select="originalFile" data-drop="originalFile">
+          <span class="tile" data-icon="FileCode2"></span>
+          <span class="fileLabel"><b id="originalName">选择审阅网页</b><small id="originalInfo">作者留存的 HTML 文件</small></span>
+          <span class="add" data-icon="FolderOpen"></span>
+        </button>
+        <h2>回传的批注</h2>
+        <input id="reviewFile" type="file" accept=".json,application/json" hidden>
+        <button class="fileButton field" data-select="reviewFile" data-drop="reviewFile">
+          <span class="tile" data-icon="FileJson"></span>
+          <span class="fileLabel"><b id="reviewName">选择批注文件</b><small>审阅人导出的 JSON 文件</small></span>
+          <span class="add" data-icon="FolderOpen"></span>
+        </button>
+      </div>
+      <div class="texSection">
+        <h2>LaTeX 源文件 <span class="tag">可选</span></h2>
+        <input id="texFile" type="file" accept=".tex,.bib" multiple hidden>
+        <input id="texFolder" type="file" webkitdirectory multiple hidden>
+        <div class="picked source">
+          <button class="fileButton" data-select="texFile" data-drop="texFile">
+            <span class="tile" data-icon="CodeXml"></span>
+            <span class="fileLabel"><b id="texName">添加 .tex 或 .bib 文件</b><small id="texInfo">可一次选择多个文件</small></span>
+          </button>
+          <button class="text" id="folder" data-select="texFolder">选文件夹</button>
+          <button class="icon" id="removeTex" hidden aria-label="移除源文件" data-icon="X"></button>
+        </div>
+        <p class="hint" id="texHint">辅助识别断词并记录版本，源码不会嵌入审阅页。</p>
+      </div>
+      <div class="action">
+        <button class="primary" id="generate" disabled data-icon="Download">生成并下载审阅页</button>
+        <button class="primary" id="inspect" disabled hidden data-icon="ListChecks">核对并整理批注</button>
+        <button class="primary" id="downloadList" hidden data-icon="Download">下载待确认清单</button>
+        <progress id="progress" hidden max="100" value="0"></progress>
+        <p id="message" role="status" aria-live="polite">生成后，将 HTML 文件发给审阅人即可。</p>
+      </div>
+    </section>
+    <section class="stage" id="stage" aria-label="审阅页预览">
+      <div class="stageHead"><span data-icon="Eye" id="previewTitle">审阅效果示例</span><span id="previewBadge">示例论文</span></div>
+      <div class="previewFrame" id="preview">
+        <div class="paper" id="paper">
+          <canvas id="previewCanvas" aria-label="PDF 页面"></canvas>
+          <div class="sampleNote" id="sampleNote" aria-label="示例修订">
+            <i class="stroke first"></i><i class="stroke second"></i>
+            <div class="bubble">
+              <div><span data-icon="PenLine">修订</span><small>R001</small></div>
+              <del>The middle desk</del>
+              <ins>The far desk</ins>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div id="pager">
+        <button id="back" aria-label="上一页" class="icon" data-icon="ChevronLeft"></button>
+        <span id="pageLabel">1 / 2</span>
+        <button id="forward" aria-label="下一页" class="icon" data-icon="ChevronRight"></button>
+      </div>
+      <div id="report" hidden>
+        <div id="reportEmpty"><span data-icon="ClipboardCheck"></span><h3>等待核对</h3><p>选择原审阅网页和批注 JSON，核对版本、引文与选区坐标。所有建议由作者确认后再修改。</p></div>
+        <div id="reportContent" hidden><h2 id="reportTitle"></h2><p id="reportSummary"></p><div id="entries"></div></div>
+      </div>
+    </section>
+  </div>
+  <footer><span data-icon="ShieldCheck">文件只在本机处理，无需联网。</span><span>PaperReview · v@@VERSION@@</span></footer>
+</main>
+<dialog id="guide">
+  <div class="row"><h2>用一份网页完成送审</h2><button id="closeGuide" class="icon" data-icon="X" aria-label="关闭"></button></div>
+  <ol>
+    <li><b>作者制作</b><p>选择 PDF，按需选取 UTF-8 编码的 .tex 和 .bib。检查预览，下载 HTML。保留这一版 PDF、HTML 和源码，把 HTML 发给审阅人。</p></li>
+    <li><b>审阅并回传</b><p>将 HTML 下载到电脑，用新版 Chrome 或 Edge 打开。拖选文字后点「修订」，图表或公式用「框选」。点「导出批注」，将 JSON 发回。</p></li>
+    <li><b>作者核对</b><p>切换到「整理批注」，选择留存的 HTML 和收到的 JSON。如要定位行号，请选送审时的同一组源文件。下载 Markdown 清单，逐条确认后再改稿。</p></li>
+  </ol>
+  <p class="info">扫描页、旋转文字和复杂公式可能无法准确选词，请框选。审阅页包含完整 PDF，批注也含原文。仅向可信的接收人分享，避免用在线预览服务打开。</p>
+  <button class="primary" id="closeHelp">知道了</button>
+</dialog>
+<noscript>请在电脑上用启用了 JavaScript 的新版 Chrome 或 Edge 打开此文件。</noscript>
+<script id="config" type="application/json">@@DATA@@</script>
+<script id="library" type="application/octet-stream">@@LIB@@</script>
+<script id="binary" type="application/json">@@BINARY@@</script>
+<script id="worker" type="application/octet-stream">@@WORKER@@</script>
+<script type="text/plain" id="licenses">@@LICENSES@@</script>
+<script type="module">
+@@APP@@
+</script>
+</body>
+</html>
