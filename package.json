@@ -1,0 +1,9 @@
+{
+  "name": "paperreview-browser-tests",
+  "private": true,
+  "license": "MIT",
+  "description": "Optional local browser tests for PaperReview",
+  "devDependencies": {
+    "playwright": "1.62.1"
+  }
+}

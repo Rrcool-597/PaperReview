@@ -1,0 +1,50 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "paperreview"
+dynamic = ["version"]
+description = "Build self-contained offline PDF review pages and verify returned annotations."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Rrcool-597"}]
+requires-python = ">=3.9"
+dependencies = []
+keywords = ["pdf", "latex", "annotation", "offline"]
+
+[project.urls]
+Homepage = "https://github.com/Rrcool-597/PaperReview"
+Releases = "https://github.com/Rrcool-597/PaperReview/releases"
+Issues = "https://github.com/Rrcool-597/PaperReview/issues"
+
+[project.optional-dependencies]
+pdf = ["pdfplumber>=0.11.4,<0.12", "pypdfium2>=5,<6", "Pillow>=10"]
+test = ["numpy>=1.24"]
+
+[project.scripts]
+paperreview = "paperreview.__main__:main"
+
+[tool.setuptools]
+packages = ["paperreview", "paperreview.examples"]
+include-package-data = false
+
+[tool.setuptools.package-dir]
+"paperreview.examples" = "examples"
+
+[tool.setuptools.dynamic]
+version = {attr = "paperreview.__version__"}
+
+[tool.setuptools.package-data]
+paperreview = [
+  "vendor/pdf.min.mjs", "vendor/pdf.worker.min.mjs",
+  "vendor/data.json", "vendor/icons.json", "vendor/PDFjs-LICENSE.txt",
+  "vendor/Lucide-LICENSE.txt", "vendor/data-LICENSE.txt",
+  "web/reader/index.html", "web/reader/style.css", "web/reader/reader.js",
+  "web/reader/files.js", "web/reader/ui.js", "web/reader/tools.js",
+  "web/author/index.html", "web/author/style.css", "web/author/author.js",
+  "web/author/collect.js", "web/author/geometry.js",
+  "web/shared/review.js", "web/shared/digest.js", "web/shared/runtime.js"
+]
+"paperreview.examples" = ["sample.pdf", "sample.tex"]
