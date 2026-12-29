@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src blob: data:; script-src 'unsafe-inline' 'wasm-unsafe-eval' blob:; worker-src blob:; connect-src blob:; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>@@TITLE@@ · 论文审阅</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%234355d4'/%3E%3Cpath d='M11 8h16v23H11z' fill='white'/%3E%3C/svg%3E">
+<style>@@CSS@@</style>
+</head>
+<body>
+<header>
+  <div class="identity">
+    <svg class="logo" viewBox="0 0 36 36" aria-hidden="true">
+      <rect width="36" height="36" rx="9" fill="#4254CF"/>
+      <path d="M8 8a2 2 0 0 1 2-2h11.5l6 6v11.5l-5.8 5.9H10a2 2 0 0 1-2-2Z" fill="#fff"/>
+      <path d="M21 6v4.7a2 2 0 0 0 2 2h4.5Z" fill="#b5beff"/>
+      <path d="M12 13h5M12 17.2h10M12 21.4h6" stroke="#4357ce" stroke-width="1.8" stroke-linecap="round"/>
+      <path d="m31 17-3-2.8L17 25l-1 4.2 4.1-1Z" stroke="#4254cf" stroke-width="2" fill="#4254cf"/>
+      <path d="m29 18-9.4 9.3-.6 2.5 2.6-.6 9.3-9.4Z" fill="white"/>
+    </svg>
+    <h1>@@TITLE@@<span>.pdf</span></h1>
+    <div class="docTag">离线审阅</div>
+  </div>
+  <div class="actions">
+    <span id="status" role="status"></span>
+    <input type="file" id="file" accept=".json,application/json" hidden>
+    <button class="btn" id="import" data-icon="Upload">导入批注</button>
+    <button class="btn primary" id="export" data-icon="Download">导出批注</button>
+    <i class="divider"></i>
+    <button class="icon" id="help" title="使用说明" data-icon="CircleHelp"></button>
+  </div>
+</header>
+<nav class="toolbar" aria-label="审阅工具栏">
+  <div class="viewtools">
+    <button class="icon" id="toggleNav" title="页面导航" data-icon="PanelLeft"></button>
+    <i class="divider"></i>
+    <button class="icon paging" id="prev" title="上一页" data-icon="ChevronUp"></button>
+    <label class="pageLabel"><input aria-label="页码" id="pageNum" value="1" autocomplete="off" inputmode="numeric"><span>/</span><span id="total"></span></label>
+    <button class="icon paging" id="next" title="下一页" data-icon="ChevronDown"></button>
+    <i class="divider"></i>
+    <button class="icon" id="zoomOut" title="缩小" data-icon="Minus"></button>
+    <button id="zoom" title="切换实际大小或适合宽度">100%</button>
+    <button class="icon" id="zoomIn" title="放大" data-icon="Plus"></button>
+    <button class="icon" id="fit" title="适合宽度" data-icon="Scan"></button>
+  </div>
+  <div id="tools"></div>
+  <div class="history">
+    <button class="icon" id="undo" title="撤销 (Ctrl/⌘ Z)" data-icon="Undo2"></button>
+    <button class="icon" id="redo" title="重做 (Ctrl/⌘ Shift Z)" data-icon="Redo2"></button>
+    <i class="divider"></i>
+    <button class="icon" id="toggleNotes" title="审阅记录" data-icon="PanelRight"></button>
+  </div>
+</nav>
+<main>
+  <div id="shade" hidden></div>
+  <aside id="navigator" aria-label="页面导航">
+    <div class="tabs">
+      <button id="thumbTab" class="on">缩略图</button>
+      <button id="outlineTab">目录</button>
+    </div>
+    <div class="scroll" id="thumbs"></div>
+    <div class="scroll" id="outline" hidden></div>
+  </aside>
+  <section id="viewer" tabindex="0" aria-label="论文正文">
+    <div id="pages"></div>
+    <div id="loading" role="status">正在打开本地论文…</div>
+  </section>
+  <aside id="notes" aria-label="审阅记录">
+    <div class="panelTitle">
+      <h2>审阅记录</h2><span id="count">0</span>
+      <label class="filter" title="筛选批注"><span data-icon="ListFilter"></span><span id="filterName">全部</span><span data-icon="ChevronDown"></span><select id="filter" aria-label="筛选批注"><option value="all">全部</option></select></label>
+      <button class="icon mobileOnly" id="closeNotes" title="收起侧栏" data-icon="X"></button>
+    </div>
+    <div class="scroll" id="list">
+      <form id="editor" hidden autocomplete="off">
+        <div class="row"><strong id="editTitle"></strong><span id="editPage"></span><button type="button" class="icon" id="cancel" title="取消编辑" data-icon="X"></button></div>
+        <blockquote id="quote"></blockquote>
+        <label id="replacementGroup">替换为<textarea placeholder="输入修改后的文字" maxlength="20000" id="replacement" rows="3"></textarea></label>
+        <label>批注<textarea id="comment" maxlength="20000" rows="3" placeholder="填写批注（可选）"></textarea></label>
+        <div class="row end"><button type="button" id="cancelAlt" class="btn">取消</button><button class="btn primary" id="save" data-icon="Check">保存</button></div>
+      </form>
+      <div id="cards"></div>
+      <section id="empty">
+        <svg viewBox="0 0 164 130" aria-hidden="true">
+          <ellipse cx="82" cy="108" rx="54" ry="5" fill="#eef1fa"/>
+          <g transform="rotate(-12 74 67)" stroke="#bcc6f9" stroke-width="1.4"><rect x="37" y="26" width="62" height="76" rx="6" fill="#eef1ff"/><path d="M44 35h42M44 42h30M44 49h37" stroke-width="2"/></g>
+          <g transform="rotate(6 85 62)">
+            <path d="M60 16h39l17 17v65q0 6-6 6H60q-6 0-6-6V22q0-6 6-6Z" fill="#fff" stroke="#8595ea" stroke-width="1.6"/>
+            <path d="M99 16v12q0 5 5 5h12" fill="#d9dffe" stroke="#8595ea" stroke-width="1.6"/>
+            <rect x="63" y="51" width="38" height="9" rx="2" fill="#ffe39a"/>
+            <path d="M65 35h18m-18 9h38M65 55h33M65 66h24m-24 9h30m-30 9h17" stroke="#a3afea" stroke-width="2.3" stroke-linecap="round"/>
+          </g>
+          <path d="M98 69a8 8 0 0 1 8-8h26a8 8 0 0 1 8 8v14a8 8 0 0 1-8 8h-15l-10 8v-8h-1a8 8 0 0 1-8-8Z" fill="#5d6fdf" stroke="#4457d0" stroke-width="1.4"/>
+          <path d="M108 72h22m-22 8h13" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M28 29v10m-5-5h10m96 6v7m-3.5-3.5h7M35 83v7m-3.5-3.5h7" stroke="#96a3ec" stroke-width="1.8" stroke-linecap="round"/>
+          <circle cx="134" cy="23" r="2.5" fill="#ffc653"/><circle cx="46" cy="18" r="2" fill="#c7cff7"/>
+        </svg>
+        <h3>还没有审阅记录</h3>
+        <p>在正文中选中文字，或框选图表<br>修订和批注会显示在这里</p>
+      </section>
+      <p id="noMatch" hidden>没有符合条件的记录</p>
+    </div>
+    <button id="guide" data-icon="BookOpen">审阅指南<span data-icon="ChevronRight"></span></button>
+  </aside>
+</main>
+<div id="quick" hidden></div>
+<div id="toast" role="status" hidden></div>
+<dialog id="manual">
+  <div class="row"><h2>审阅指南</h2><button class="icon" title="关闭" data-icon="X" id="closeManual"></button></div>
+  <section>
+    <h3>选中文字，提出改法</h3>
+    <p>在正文上拖动，或双击一个单词。点浮动工具栏的「修订」输入新文字，也可直接键入。原文会加删除线，完整改法显示在右侧，保持论文排版。</p>
+    <h3>标记公式和图表</h3>
+    <p>先点「框选」再拖出矩形。可填写意见后保存。正文按单栏选取，跨栏、跨页时请分开标记。复杂公式建议框选。</p>
+    <h3>查阅与更正</h3>
+    <p>点击记录跳到原文，点铅笔修改，点垃圾桶删除。用 ⌘ / Ctrl + Z 撤销。点页码可直接跳页，按 Esc 退出当前工具。</p>
+    <h3>保存与发回</h3>
+    <p>离开前点击「导出批注」，将下载的 JSON 文件发回作者。继续审阅时，用这份网页导入上次的 JSON。浏览器本机暂存可能被清除，请以导出的文件为准。</p>
+    <p class="subtle">本页可离线使用。导出文件包含选中的论文内容和你的意见，仅分享给相关人员。</p>
+  </section>
+  <button id="gotIt" class="btn primary">知道了</button>
+</dialog>
+<input id="ime" type="text" aria-label="输入替换文字" autocomplete="off" tabindex="-1">
+<noscript>需要启用 JavaScript，请用电脑上的 Chrome 或 Edge 打开下载好的 HTML 文件。</noscript>
+<script id="payload" type="application/json">@@JSON@@</script>
+<script id="index" type="application/json">@@INDEX@@</script>
+<script id="library" type="application/octet-stream">@@LIB@@</script>
+<script id="binary" type="application/json">@@BINARY@@</script>
+<script id="worker" type="application/octet-stream">@@WORKER@@</script>
+<script id="pdf" type="application/octet-stream">@@PDF@@</script>
+<script type="text/plain" id="licenses">@@LICENSES@@</script>
+<script type="module">
+@@APP@@
+</script>
+</body>
+</html>
